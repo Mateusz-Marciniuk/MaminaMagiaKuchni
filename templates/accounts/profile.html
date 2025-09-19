@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Twój profil</h2>
+<h3>Zapisane przepisy</h3>
+<ul>
+  {% for recipe in saved_recipes %}
+    <li>{{ recipe.title }}</li>
+  {% empty %}
+    <li>Nie masz zapisanych przepisów.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

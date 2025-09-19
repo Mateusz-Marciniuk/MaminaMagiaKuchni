@@ -1,0 +1,13 @@
+<body>
+  {% if user.is_authenticated %}
+    Witaj, {{ user.username }}
+    | <a href="{% url 'profile' %}">Profil</a>
+    | <a href="{% url 'dashboard' %}">Przepisy</a>
+    | <a href="{% url 'recipe_add' %}">Dodaj przepis</a>
+    | <a href="{% url 'logout' %}">Wyloguj się</a>
+  {% else %}
+    <a href="{% url 'login' %}">Zaloguj się</a>
+  {% endif %}
+  <hr>
+  {% block content %}{% endblock %}
+</body>

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Kategorie przepisów</h2>
+<ul>
+    {% for category in categories %}
+        <li><a href="{% url 'category_recipes' category.id %}">{{ category.name }}</a></li>
+    {% endfor %}
+</ul>
+
+<h3>Moje zapisane przepisy</h3>
+<ul>
+    {% for recipe in saved_recipes %}
+        <li>{{ recipe.title }}</li>
+    {% empty %}
+        <li>Brak zapisanych przepisów</li>
+    {% endfor %}
+</ul>
+{% endblock %}
