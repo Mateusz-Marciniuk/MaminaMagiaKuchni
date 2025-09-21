@@ -3,7 +3,78 @@
 <h2>Dodaj przepis</h2>
 <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">Zapisz</button>
+
+    <div>
+        <label for="{{ recipe_form.title.id_for_label }}">Tytuł:</label><br>
+        {{ recipe_form.title }}
+    </div>
+    <div>
+        <label for="{{ recipe_form.category.id_for_label }}">Kategoria:</label><br>
+        {{ recipe_form.category }}
+    </div>
+    <div>
+        <label for="{{ recipe_form.description.id_for_label }}">Opis:</label><br>
+        {{ recipe_form.description }}
+    </div>
+    <div>
+        <label for="{{ recipe_form.instructions.id_for_label }}">Przygotowanie:</label><br>
+        {{ recipe_form.instructions }}
+    </div>
+    <div>
+        <label for="{{ recipe_form.image.id_for_label }}">Zdjęcie:</label><br>
+        {{ recipe_form.image }}
+    </div>
+
+    <h3>Składniki</h3>
+    <table>
+      <tr>
+        <th>Nazwa składnika</th>
+        <th>Ilość</th>
+        <th>Jednostka miary</th>
+      </tr>
+      {{ ingredient_formset.management_form }}
+      {% for form in ingredient_formset %}
+      <tr>
+        <td>
+          <input
+            type="text"
+            name="{{ form.ingredient.html_name }}"
+            id="id_ingredient_{{ forloop.counter0 }}"
+            value="{{ form.ingredient.value|default_if_none:'' }}"
+            list="ingredients_list"
+            autocomplete="off"
+            required>
+        </td>
+        <td>
+          {{ form.quantity }}
+        </td>
+        <td>
+          <input
+            type="text"
+            name="{{ form.unit.html_name }}"
+            id="id_unit_{{ forloop.counter0 }}"
+            value="{{ form.unit.value|default_if_none:'' }}"
+            list="units_list"
+            autocomplete="off"
+            required>
+        </td>
+      </tr>
+      {% endfor %}
+    </table>
+
+    <!-- Listy z propozycjami dla autocomplete -->
+    <datalist id="ingredients_list">
+      {% for ing in ingredients %}
+        <option value="{{ ing.name }}">
+      {% endfor %}
+    </datalist>
+
+    <datalist id="units_list">
+      {% for u in units %}
+        <option value="{{ u.name }}">
+      {% endfor %}
+    </datalist>
+
+    <button type="submit">Zapisz przepis</button>
 </form>
 {% endblock %}

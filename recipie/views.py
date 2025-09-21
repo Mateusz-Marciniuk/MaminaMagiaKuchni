@@ -1,15 +1,15 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views.generic import ListView, UpdateView, DeleteView
-from .models import Category, Recipe
+from .models import Category, Ingredient, Recipe, RecipeIngredient, Unit
 from .filters import RecipeFilter
-from django.shortcuts import redirect
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.views import View
-from .forms import RecipeForm
+from .forms import RecipeForm, RecipeIngredientFormSet
 from django.urls import reverse_lazy
 from django.http import Http404
+from django.forms import formset_factory
 
 @login_required
 def dashboard(request):
@@ -38,21 +38,50 @@ class CategoryRecipeListView(LoginRequiredMixin, ListView):
         context['filter'] = RecipeFilter(self.request.GET, queryset=self.get_queryset())
         return context
 
-
 class RecipeCreateView(LoginRequiredMixin, View):
     def get(self, request):
-        form = RecipeForm()
-        return render(request, 'recipie/recipe_form.html', {'form': form})
+        recipe_form = RecipeForm()
+        ingredient_formset = RecipeIngredientFormSet()
+        ingredients = Ingredient.objects.all()
+        units = Unit.objects.all()
+        return render(request, 'recipie/recipe_form.html', {
+            'recipe_form': recipe_form,
+            'ingredient_formset': ingredient_formset,
+            'ingredients': ingredients,
+            'units': units,
+        })
 
     def post(self, request):
-        form = RecipeForm(request.POST, request.FILES)
-        if form.is_valid():
-            recipe = form.save(commit=False)
+        recipe_form = RecipeForm(request.POST, request.FILES)
+        ingredient_formset = RecipeIngredientFormSet(request.POST)
+        if recipe_form.is_valid() and ingredient_formset.is_valid():
+            recipe = recipe_form.save(commit=False)
             recipe.author = request.user
             recipe.save()
+            for form in ingredient_formset:
+                ing_name = form.cleaned_data.get('ingredient')
+                qty = form.cleaned_data.get('quantity')
+                unit_name = form.cleaned_data.get('unit')
+
+                if ing_name and qty is not None and unit_name:
+                    ingredient, _ = Ingredient.objects.get_or_create(name=ing_name)
+                    unit, _ = Unit.objects.get_or_create(name=unit_name)
+                    RecipeIngredient.objects.create(
+                        recipe=recipe,
+                        ingredient=ingredient,
+                        quantity=qty,
+                        unit=unit
+                    )
             return redirect('category_recipes', category_id=recipe.category.id)
-        return render(request, 'recipie/recipe_form.html', {'form': form})
-    
+        # Na wypadek walidacji musisz przekazać jeszcze raz ingredients/units:
+        ingredients = Ingredient.objects.all()
+        units = Unit.objects.all()
+        return render(request, 'recipie/recipe_form.html', {
+            'recipe_form': recipe_form,
+            'ingredient_formset': ingredient_formset,
+            'ingredients': ingredients,
+            'units': units,
+        })
     
 class RecipeUpdateView(LoginRequiredMixin, UpdateView):
     model = Recipe
@@ -74,3 +103,10 @@ class RecipeDeleteView(LoginRequiredMixin, DeleteView):
         if obj.author != self.request.user:
             raise Http404("Nie masz uprawnień")
         return obj
+    
+
+@login_required
+def dashboard(request):
+    categories = Category.objects.all()
+    return render(request, 'dashboard.html', {'categories': categories})
+

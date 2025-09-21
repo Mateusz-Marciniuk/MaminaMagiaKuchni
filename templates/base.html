@@ -4,7 +4,10 @@
     | <a href="{% url 'profile' %}">Profil</a>
     | <a href="{% url 'dashboard' %}">Przepisy</a>
     | <a href="{% url 'recipe_add' %}">Dodaj przepis</a>
-    | <a href="{% url 'logout' %}">Wyloguj się</a>
+    | <form method="post" action="{% url 'logout' %}" style="display:inline;">
+        {% csrf_token %}
+        <button type="submit">Wyloguj się</button>
+      </form>
   {% else %}
     <a href="{% url 'login' %}">Zaloguj się</a>
   {% endif %}
